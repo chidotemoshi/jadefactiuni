@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Status facțiuni jade.mp</title>
+<style>
+  :root{
+    --bg:#0c100e; --panel:#141a17; --panel2:#1a211d; --line:#26302a;
+    --text:#eef3f0; --muted:#9db3a8; --jade:#2fd08c; --jade-dim:#123528;
+    --red:#ff5a5a; --amber:#ffb454; --track:#232c27;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#eef2ef; --panel:#ffffff; --panel2:#f4f8f5; --line:#d7e0da;
+      --text:#16211b; --muted:#5c6f64; --jade:#0d9d63; --jade-dim:#dff5ea;
+      --red:#d92d20; --amber:#b54708; --track:#e3eae5;
+      --shadow:0 10px 26px rgba(20,40,30,.10);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,select,input{min-height:40px;font:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+
+  header.hero{
+    border:1px solid var(--line); border-radius:18px; padding:22px 22px 18px;
+    background:
+      radial-gradient(560px 220px at 88% -40%, color-mix(in srgb, var(--jade) 26%, transparent), transparent 65%),
+      var(--panel);
+    box-shadow:var(--shadow);
+  }
+  .hero-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+  h1{margin:0;font-size:clamp(26px,4.5vw,38px);letter-spacing:-.02em;line-height:1.1}
+  .chip{
+    display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;
+    background:var(--jade-dim);color:var(--jade);font-weight:700;font-size:14px;
+    border:1px solid color-mix(in srgb, var(--jade) 45%, transparent);
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--jade)}
+  .sub{margin:10px 0 0;color:var(--muted);max-width:72ch;line-height:1.5}
+  .sub a{color:var(--jade)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .stat b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .stat span{color:var(--muted);font-size:13px}
+  .fresh{margin-top:12px;color:var(--muted);font-size:13px}
+  .fresh b{color:var(--text)}
+
+  .controls{
+    margin-top:16px;border:1px solid var(--line);border-radius:18px;background:var(--panel);
+    padding:16px;box-shadow:var(--shadow);
+  }
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .search{flex:1 1 220px;position:relative}
+  .search input{
+    width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);outline:none;
+  }
+  .search input:focus{border-color:var(--jade)}
+  select{
+    padding:10px 12px;border-radius:12px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);outline:none;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .fchip{
+    border:1px solid var(--line);background:var(--panel2);color:var(--muted);
+    padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600;font-size:14px;
+  }
+  .fchip[aria-pressed="true"]{background:var(--jade);border-color:var(--jade);color:#06251a}
+  @media (prefers-color-scheme: light){ .fchip[aria-pressed="true"]{color:#fff} }
+  .elig{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+  .elig p{margin:0 0 10px;font-weight:700}
+  .elig .hint{font-weight:400;color:var(--muted);font-size:14px}
+  .elig input{
+    width:110px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);outline:none;
+  }
+  .elig label{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+  #eligResult{color:var(--jade);font-weight:700;font-size:14px}
+
+  h2.group{margin:28px 2px 12px;font-size:20px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  h2.group small{color:var(--muted);font-weight:500;font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:12px}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .card::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--fc,#888)}
+  .card.dim{opacity:.45}
+  .card h3{margin:0;font-size:17px;line-height:1.25;padding-right:6px}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tag{
+    font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;
+    border:1px solid var(--line);color:var(--muted);background:var(--panel2);
+  }
+  .tag.open{color:var(--jade);border-color:color-mix(in srgb,var(--jade) 55%,transparent);background:var(--jade-dim)}
+  .tag.closed{color:var(--red)}
+  .tag.full{color:var(--amber)}
+  .tag.qual{color:#06251a;background:var(--jade);border-color:var(--jade)}
+  .members{display:flex;align-items:baseline;gap:8px;margin-top:14px}
+  .members b{font-size:28px;font-variant-numeric:tabular-nums;line-height:1}
+  .members span{color:var(--muted);font-size:14px}
+  .members .free{margin-left:auto;font-weight:700;color:var(--jade);font-size:14px;text-align:right}
+  .members .free.none{color:var(--amber)}
+  .bar{height:9px;border-radius:99px;background:var(--track);margin-top:10px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:var(--fc,var(--jade));min-width:0}
+  .req{display:flex;gap:16px;margin-top:12px;color:var(--muted);font-size:14px;flex-wrap:wrap}
+  .req b{color:var(--text)}
+  .empty{
+    margin-top:24px;border:1px dashed var(--line);border-radius:16px;padding:28px 18px;
+    text-align:center;color:var(--muted);background:var(--panel);
+  }
+
+  footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center;line-height:1.6}
+  footer a{color:var(--jade)}
+  @media (max-width:640px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .grid{grid-template-columns:1fr}
+    .elig input{width:96px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-top">
+      <h1>Status facțiuni</h1>
+      <span class="chip"><span class="dot"></span>jade.mp</span>
+    </div>
+    <p class="sub">Toate facțiunile de pe server: câți membri au, câte locuri sunt libere, ce level și câte ore îți trebuie și dacă aplicațiile sunt deschise. Datele vin din API-ul public al UCP-ului.</p>
+    <div class="stats">
+      <div class="stat"><b id="stFactions">–</b><span>facțiuni</span></div>
+      <div class="stat"><b id="stMembers">–</b><span>membri în total</span></div>
+      <div class="stat"><b id="stFree">–</b><span>locuri libere</span></div>
+      <div class="stat"><b id="stOpen">–</b><span>cu aplicații deschise</span></div>
+    </div>
+    <p class="fresh" id="freshLine">Date actualizate la <b>31 decembrie 2026, 23:30 CET</b>.</p>
+  </header>
+
+  <div class="controls">
+    <div class="row">
+      <div class="search">
+        <input id="q" type="search" placeholder="Caută o facțiune… (ex. LSPD, taxi, Grove)" aria-label="Caută o facțiune" />
+      </div>
+      <select id="sort" aria-label="Sortare">
+        <option value="group">Sortare: pe categorii</option>
+        <option value="members">Sortare: cei mai mulți membri</option>
+        <option value="free">Sortare: cele mai multe locuri libere</option>
+        <option value="name">Sortare: alfabetic</option>
+      </select>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filtre"></div>
+    <div class="elig">
+      <p>Te califici? <span class="hint">Scrie levelul și orele tale și îți arăt unde poți aplica.</span></p>
+      <div class="row">
+        <label>Level <input id="myLevel" type="number" min="1" max="999" inputmode="numeric" placeholder="ex. 8" /></label>
+        <label>Ore jucate <input id="myHours" type="number" min="0" max="100000" inputmode="numeric" placeholder="ex. 20" /></label>
+        <span id="eligResult" aria-live="polite"></span>
+      </div>
+    </div>
+  </div>
+
+  <main id="board" aria-live="polite"></main>
+
+
+  <footer>
+    Sursa datelor: <a href="https://ucp-api.jade.mp/api/factions" target="_blank" rel="noopener">ucp-api.jade.mp/api/factions</a><br />
+    Site neoficial, făcut de un jucător. jade.mp nu e afiliat cu pagina asta.
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+/* Snapshot din API, 31 decembrie 2026, 23:30 CET.
+   Pe GitHub Pages pagina înlocuiește datele astea cu data/factions.json,
+   actualizat de workflow la fiecare 5 minute. */
+var SNAPSHOT = {"groups":[{"group":"police","factions":[{"id":1,"name":"Los Santos Police Department","color":"#0000ff","shortName":"Los Santos PD","group":"police","type":0,"members":70,"maxMembers":70,"minLevel":7,"minHours":15,"applicationsOpen":false},{"id":2,"name":"Las Venturas Police Department","color":"#0000ff","shortName":"Las Venturas PD","group":"police","type":0,"members":70,"maxMembers":70,"minLevel":7,"minHours":15,"applicationsOpen":false},{"id":3,"name":"San Fierro Police Department","color":"#0000ff","shortName":"San Fierro PD","group":"police","type":0,"members":0,"maxMembers":50,"minLevel":7,"minHours":0,"applicationsOpen":false},{"id":4,"name":"Federal Bureau of Investigations","color":"#0000ff","shortName":"F.B.I","group":"police","type":1,"members":0,"maxMembers":50,"minLevel":7,"minHours":0,"applicationsOpen":false},{"id":5,"name":"National Guard","color":"#00006a","shortName":"National Guard","group":"police","type":1,"members":0,"maxMembers":50,"minLevel":7,"minHours":0,"applicationsOpen":false}],"members":140,"maxMembers":290,"recruiting":0},{"group":"peaceful","factions":[{"id":6,"name":"News Reporters","color":"#efc6ff","shortName":"News Reporters","group":"peaceful","type":7,"members":0,"maxMembers":50,"minLevel":5,"minHours":0,"applicationsOpen":false},{"id":8,"name":"Los Santos Taxi Company","color":"#ffff00","shortName":"Los Santos Taxi","group":"peaceful","type":5,"members":0,"maxMembers":50,"minLevel":5,"minHours":0,"applicationsOpen":false},{"id":9,"name":"Las Venturas Taxi Company","color":"#ffff00","shortName":"Las Venturas Taxi","group":"peaceful","type":5,"members":0,"maxMembers":50,"minLevel":5,"minHours":0,"applicationsOpen":false},{"id":10,"name":"San Fierro Taxi Company","color":"#ffff00","shortName":"San Fierro Taxi","group":"peaceful","type":5,"members":0,"maxMembers":50,"minLevel":5,"minHours":0,"applicationsOpen":false},{"id":11,"name":"School Instructors LV","color":"#00d179","shortName":"LV Instructors","group":"peaceful","type":2,"members":69,"maxMembers":70,"minLevel":5,"minHours":10,"applicationsOpen":false},{"id":12,"name":"School Instructors SF","color":"#00d179","shortName":"SF Instructors","group":"peaceful","type":2,"members":68,"maxMembers":70,"minLevel":5,"minHours":10,"applicationsOpen":false},{"id":13,"name":"Los Santos Paramedic Department","color":"#f86448","shortName":"Los Santos Medic","group":"peaceful","type":3,"members":0,"maxMembers":50,"minLevel":5,"minHours":0,"applicationsOpen":false},{"id":14,"name":"Las Venturas Paramedic Department","color":"#f86448","shortName":"Las Venturas Medic","group":"peaceful","type":3,"members":0,"maxMembers":50,"minLevel":5,"minHours":0,"applicationsOpen":false},{"id":15,"name":"San Fierro Paramedic Department","color":"#f86448","shortName":"San Fierro Medic","group":"peaceful","type":3,"members":0,"maxMembers":50,"minLevel":5,"minHours":0,"applicationsOpen":false}],"members":137,"maxMembers":490,"recruiting":0},{"group":"gangs","factions":[{"id":16,"name":"Grove Street","color":"#075a00","shortName":"Grove Street","group":"gangs","type":6,"members":0,"maxMembers":25,"minLevel":7,"minHours":0,"applicationsOpen":false},{"id":17,"name":"Los Aztecas","color":"#18ebd6","shortName":"Los Aztecas","group":"gangs","type":6,"members":0,"maxMembers":25,"minLevel":7,"minHours":0,"applicationsOpen":false},{"id":18,"name":"Ballas Family","color":"#9c0aa1","shortName":"Ballas","group":"gangs","type":6,"members":0,"maxMembers":25,"minLevel":7,"minHours":0,"applicationsOpen":false},{"id":19,"name":"Crips Gang","color":"#4a4542","shortName":"Crips Gang","group":"gangs","type":6,"members":0,"maxMembers":25,"minLevel":7,"minHours":0,"applicationsOpen":false},{"id":20,"name":"Red Dragon Triads","color":"#bf0000","shortName":"Red Dragon Triads","group":"gangs","type":6,"members":0,"maxMembers":25,"minLevel":7,"minHours":0,"applicationsOpen":false},{"id":21,"name":"The Russian Mafia","color":"#006666","shortName":"Russian Mafia","group":"gangs","type":6,"members":0,"maxMembers":25,"minLevel":7,"minHours":0,"applicationsOpen":false},{"id":22,"name":"San Fierro Rifa","color":"#1f4c97","shortName":"SF Rifa","group":"gangs","type":6,"members":0,"maxMembers":25,"minLevel":7,"minHours":0,"applicationsOpen":false},{"id":23,"name":"The Italian Mafia","color":"#97d631","shortName":"Italian Mafia","group":"gangs","type":6,"members":0,"maxMembers":25,"minLevel":7,"minHours":0,"applicationsOpen":false},{"id":24,"name":"Da Nang Boys","color":"#7f563d","shortName":"Da Nang Boys","group":"gangs","type":6,"members":0,"maxMembers":25,"minLevel":7,"minHours":0,"applicationsOpen":false}],"members":0,"maxMembers":225,"recruiting":0},{"group":"hitmen","factions":[{"id":7,"name":"Hitman Agency","color":"#961a1a","shortName":"Hitman Agency","group":"hitmen","type":4,"members":0,"maxMembers":50,"minLevel":7,"minHours":0,"applicationsOpen":false}],"members":0,"maxMembers":50,"recruiting":0}]};
+
+var GROUP_LABELS = {
+  police: "Poliție și forțe de ordine",
+  peaceful: "Facțiuni pașnice",
+  gangs: "Ganguri și mafii",
+  hitmen: "Hitmen"
+};
+var FILTERS = [
+  { id: "all", label: "Toate" },
+  { id: "police", label: "Poliție" },
+  { id: "peaceful", label: "Pașnice" },
+  { id: "gangs", label: "Ganguri" },
+  { id: "hitmen", label: "Hitmen" },
+  { id: "open", label: "Aplicații deschise" },
+  { id: "free", label: "Locuri libere" }
+];
+
+var state = { data: SNAPSHOT, filter: "all", q: "", sort: "group", level: null, hours: null };
+
+function allFactions(data) {
+  var out = [];
+  (data.groups || []).forEach(function (g) {
+    (g.factions || []).forEach(function (f) { out.push(f); });
+  });
+  return out;
+}
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function qualifies(f) {
+  if (state.level == null || state.hours == null) return null;
+  return state.level >= (f.minLevel || 0) && state.hours >= (f.minHours || 0);
+}
+
+function cardHtml(f) {
+  var free = Math.max(0, (f.maxMembers || 0) - (f.members || 0));
+  var pct = f.maxMembers ? Math.min(100, Math.round((f.members / f.maxMembers) * 100)) : 0;
+  var q = qualifies(f);
+  var tags = "";
+  tags += '<span class="tag">' + esc(GROUP_LABELS[f.group] || f.group) + "</span>";
+  if (f.applicationsOpen) tags += '<span class="tag open">Aplicații deschise</span>';
+  else tags += '<span class="tag closed">Aplicații închise</span>';
+  if (free === 0) tags += '<span class="tag full">Plină</span>';
+  if (q === true) tags += '<span class="tag qual">Te califici</span>';
+  var req = "<span>Level minim <b>" + esc(f.minLevel) + "</b></span>";
+  req += "<span>Ore minime <b>" + (f.minHours ? esc(f.minHours) : "fără minim") + "</b></span>";
+  return '<article class="card' + (q === false ? " dim" : "") + '" style="--fc:' + esc(f.color || "#888") + '">' +
+    "<h3>" + esc(f.name) + "</h3>" +
+    '<div class="meta">' + tags + "</div>" +
+    '<div class="members"><b>' + esc(f.members) + "</b><span>/ " + esc(f.maxMembers) + " membri</span>" +
+    '<span class="free' + (free === 0 ? " none" : "") + '">' +
+      (free === 0 ? "niciun loc liber" : free + (free === 1 ? " loc liber" : " locuri libere")) +
+    "</span></div>" +
+    '<div class="bar" role="img" aria-label="' + pct + '% ocupat"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="req">' + req + "</div>" +
+  "</article>";
+}
+
+function visible(f) {
+  if (state.filter === "open" && !f.applicationsOpen) return false;
+  if (state.filter === "free" && (f.maxMembers - f.members) <= 0) return false;
+  if (["police", "peaceful", "gangs", "hitmen"].indexOf(state.filter) >= 0 && f.group !== state.filter) return false;
+  if (state.q) {
+    var hay = (f.name + " " + (f.shortName || "")).toLowerCase();
+    if (hay.indexOf(state.q) < 0) return false;
+  }
+  return true;
+}
+
+function render() {
+  var factions = allFactions(state.data);
+  var members = factions.reduce(function (a, f) { return a + (f.members || 0); }, 0);
+  var cap = factions.reduce(function (a, f) { return a + (f.maxMembers || 0); }, 0);
+  var open = factions.filter(function (f) { return f.applicationsOpen; }).length;
+  document.getElementById("stFactions").textContent = factions.length;
+  document.getElementById("stMembers").textContent = members;
+  document.getElementById("stFree").textContent = Math.max(0, cap - members);
+  document.getElementById("stOpen").textContent = open;
+
+  var list = factions.filter(visible);
+  var board = document.getElementById("board");
+
+  var elig = document.getElementById("eligResult");
+  if (state.level != null && state.hours != null) {
+    var n = factions.filter(function (f) { return qualifies(f); }).length;
+    elig.textContent = "Te califici pentru " + n + " din " + factions.length + " facțiuni (după level și ore).";
+  } else {
+    elig.textContent = "";
+  }
+
+  if (!list.length) {
+    board.innerHTML = '<div class="empty">Nicio facțiune nu se potrivește cu filtrul ăsta.' +
+      (state.filter === "open" ? "<br>Momentan toate aplicațiile sunt închise pe server." : "") + "</div>";
+    return;
+  }
+
+  if (state.sort !== "group") {
+    var sorted = list.slice();
+    if (state.sort === "members") sorted.sort(function (a, b) { return b.members - a.members; });
+    if (state.sort === "free") sorted.sort(function (a, b) { return (b.maxMembers - b.members) - (a.maxMembers - a.members); });
+    if (state.sort === "name") sorted.sort(function (a, b) { return a.name.localeCompare(b.name); });
+    board.innerHTML = '<div class="grid" style="margin-top:24px">' + sorted.map(cardHtml).join("") + "</div>";
+    return;
+  }
+
+  var html = "";
+  (state.data.groups || []).forEach(function (g) {
+    var inGroup = list.filter(function (f) { return f.group === g.group; });
+    if (!inGroup.length) return;
+    var gm = inGroup.reduce(function (a, f) { return a + f.members; }, 0);
+    var gc = inGroup.reduce(function (a, f) { return a + f.maxMembers; }, 0);
+    html += '<h2 class="group">' + esc(GROUP_LABELS[g.group] || g.group) +
+      "<small>" + gm + " / " + gc + " membri</small></h2>";
+    html += '<div class="grid">' + inGroup.map(cardHtml).join("") + "</div>";
+  });
+  board.innerHTML = html;
+}
+
+/* Filtre */
+var chipsEl = document.getElementById("chips");
+FILTERS.forEach(function (f) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "fchip";
+  b.textContent = f.label;
+  b.setAttribute("aria-pressed", f.id === state.filter ? "true" : "false");
+  b.addEventListener("click", function () {
+    state.filter = f.id;
+    chipsEl.querySelectorAll(".fchip").forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+    b.setAttribute("aria-pressed", "true");
+    render();
+  });
+  chipsEl.appendChild(b);
+});
+
+document.getElementById("q").addEventListener("input", function (e) {
+  state.q = e.target.value.trim().toLowerCase();
+  render();
+});
+document.getElementById("sort").addEventListener("change", function (e) {
+  state.sort = e.target.value;
+  render();
+});
+function readElig() {
+  var lv = document.getElementById("myLevel").value;
+  var hr = document.getElementById("myHours").value;
+  state.level = lv === "" ? null : Number(lv);
+  state.hours = hr === "" ? null : Number(hr);
+  render();
+}
+document.getElementById("myLevel").addEventListener("input", readElig);
+document.getElementById("myHours").addEventListener("input", readElig);
+
+render();
+
+/* Pe GitHub Pages (sau local), citește data/factions.json actualizat de workflow
+   și reîmprospătează la fiecare minut. În altă parte rămâne snapshotul de mai sus. */
+function tryLiveData() {
+  var host = location.hostname || "";
+  if (!(host.indexOf("github.io") >= 0 || host === "localhost" || host === "127.0.0.1")) return;
+  fetch("data/factions.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (json) {
+      var data = json && json.groups ? json : (json && json.data ? json.data : null);
+      if (!data || !data.groups) return;
+      state.data = data;
+      render();
+      var when = json.updatedAt ? new Date(json.updatedAt) : null;
+      var line = document.getElementById("freshLine");
+      if (when && !isNaN(when)) {
+        line.innerHTML = "Date actualizate la <b>" +
+          when.toLocaleString("ro-RO", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) +
+          "</b>.";
+      } else {
+        line.innerHTML = "Date actualizate automat la fiecare 5 minute.";
+      }
+    })
+    .catch(function () { /* rămâne snapshotul */ });
+}
+tryLiveData();
+setInterval(tryLiveData, 60000);
+
+</script>
+</body>
+</html>
